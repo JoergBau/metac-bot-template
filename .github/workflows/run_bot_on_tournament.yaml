@@ -3,7 +3,7 @@ name: Forecast on new MiniBench questions
 on:
   workflow_dispatch:
   schedule:
-    - cron: "7,27,47 * * * *" # backup restart only; the run below keeps itself going
+    - cron: "7,27,47 * * * *" # every 20 min as requested; GitHub runs it far less often on forks
 
 # Add concurrency group to prevent parallel runs
 concurrency:
@@ -14,12 +14,11 @@ concurrency:
 # Daily job to run the simple forecast bot
 permissions:
   contents: read
-  actions: write # lets a run start its successor
 
 jobs:
   forecast_job:
     runs-on: ubuntu-latest # determines the machine that will run the job - keep as is
-    timeout-minutes: 350
+    timeout-minutes: 45
     steps: # sets up the steps that will be run in order
       # setup repository with all necessary dependencies - keep as is
       - name: Check out repository
@@ -34,15 +33,10 @@ jobs:
       - name: Install dependencies
         run: uv sync --locked
       - name: Run bot
-        # Questions are open for only 3 hours and GitHub's cron fired every
-        # 4 to 10 hours on this fork. So one run keeps polling every 10
-        # minutes for about 5 hours, then starts its successor below.
+        # One short check per run. An always-on polling loop got Actions
+        # disabled on this fork (24 Nov 2026), so do not reintroduce one.
         run: |
-          end=$(( $(date +%s) + 5*3600 + 15*60 ))
-          while [ "$(date +%s)" -lt "$end" ]; do
-            uv run python main.py --mode minibench || echo "::warning::bot run failed, will retry"
-            sleep 600
-          done
+          uv run python main.py --mode minibench
         # this reads the environment variables from the github repository.
         # Store under Settings --> Secrets and variables --> Actions
         env:
@@ -56,8 +50,3 @@ jobs:
           ASKNEWS_SECRET: ${{ secrets.ASKNEWS_SECRET }}
           # Tournament logs are public; keep reasoning out of them while questions are open.
           BOT_LOG_LEVEL: WARNING
-      - name: Start the next run
-        if: always()
-        run: gh workflow run run_bot_on_tournament.yaml --ref main -R "$GITHUB_REPOSITORY"
-        env:
-          GH_TOKEN: ${{ github.token }}
