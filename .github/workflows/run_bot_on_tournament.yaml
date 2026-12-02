@@ -3,7 +3,7 @@ name: Forecast on new MiniBench questions
 on:
   workflow_dispatch:
   schedule:
-    - cron: "7,27,47 * * * *" # every 20 min as requested; GitHub runs it far less often on forks
+    - cron: "7,27,47 * * * *" # every 20 min as requested; GitHub runs it far less often on forks (re-registered 2 Dec)
 
 # Add concurrency group to prevent parallel runs
 concurrency:
