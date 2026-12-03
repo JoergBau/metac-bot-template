@@ -2,8 +2,9 @@ name: Forecast on new MiniBench questions
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "7,27,47 * * * *" # every 20 min as requested; GitHub runs it far less often on forks (re-registered 2 Dec)
+  # Retired 3 Dec 2026: the bot now runs from JoergBau/fellbach-forecast-bot.
+  # schedule:
+  #   - cron: "7,27,47 * * * *"
 
 # Add concurrency group to prevent parallel runs
 concurrency:
